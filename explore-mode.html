@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Homestead HQ • Explore Mode</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#101716;--surface:#182520;--card:#202e28;--line:#394a40;--text:#f0f4ec;--muted:#b3c1b4;--green:#c7ddab;--lime:#c8ed83;--amber:#e6be80;--danger:#f2b2a2}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button,a,input,select,textarea{touch-action:manipulation}button{color:inherit;background:#26372d;border:1px solid var(--line);border-radius:10px;padding:10px 15px;cursor:pointer;font-weight:650;min-height:44px}button:hover{border-color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:3px}button[aria-pressed=true],button.primary{color:#172219;background:var(--green);border-color:var(--green)}button.ghost{background:transparent}a{color:var(--lime)}header{position:sticky;top:0;z-index:4;background:#15231fef;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.bar{max-width:1340px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px}.brand{display:flex;gap:12px;align-items:center;line-height:1.2}.logo{display:grid;place-items:center;background:#385341;border:1px solid #6c8b66;width:44px;height:44px;border-radius:13px;font-size:24px}.brand strong{display:block;font-size:19px;letter-spacing:-.035em}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.toggle{display:flex;gap:3px;border:1px solid var(--line);padding:3px;border-radius:13px;background:#111b17}.toggle button{border:none;border-radius:9px;white-space:nowrap;padding:8px 12px}main{max-width:1340px;margin:auto;padding:24px}.note{display:flex;align-items:center;gap:8px;color:#d3ddca;font-size:13px;padding:9px 12px;border:1px solid #485744;background:#202d22;border-radius:8px;margin-bottom:20px}.hero{display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border:1px solid #405445;border-radius:22px;min-height:290px;background:linear-gradient(140deg,#2b4031,#17261f)}.herotext{padding:32px;align-self:center}.eyebrow{color:var(--green);text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.13em}h1,h2,h3,p{margin:0}h1{font:600 clamp(31px,4.4vw,54px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:10px 0 14px}h2{font-size:23px;letter-spacing:-.04em}h3{font-size:18px;letter-spacing:-.02em}.hero p{color:#c8d6c8;margin-bottom:20px;max-width:48ch}.heroimg{position:relative;min-height:240px;background:#30483a}.heroimg img,.cover img,.modalpic img{width:100%;height:100%;object-fit:cover;display:block}.heroimg img{position:absolute;inset:0}.heroimg:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101716bb,transparent 60%);pointer-events:none}.heroimg .caption{position:absolute;bottom:17px;left:18px;z-index:1;color:white;font-weight:700}.catchup{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.catchup button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:13px;background:var(--surface);min-height:86px}.catchup .glyph{font-size:26px;color:var(--green);min-width:30px}.catchup strong,.catchup span{display:block}.catchup small{display:block;color:var(--muted);font-weight:400}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}.sectionhead p{color:var(--muted);font-size:14px;margin-top:3px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.controls .search{flex:1;min-width:155px}input,select,textarea{background:#101d17;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}input::placeholder{color:#a7b7a6}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.property{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.cover{position:relative;aspect-ratio:1.62;overflow:hidden;background:#314336;cursor:pointer}.cover img{transition:transform .2s}.cover:hover img{transform:scale(1.025)}.tag{background:#12241be8;border:1px solid #516957;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:750}.tag.status{position:absolute;top:12px;left:12px}.tag.collection{position:absolute;top:12px;right:12px}.count{position:absolute;bottom:10px;right:10px;background:#0d1513d9;border-radius:7px;padding:4px 9px;font-size:12px}.info{padding:17px;flex:1;display:flex;flex-direction:column;gap:10px}.price{font-size:25px;font-weight:750;letter-spacing:-.04em}.address{font-weight:650;font-size:16px}.city,.dim{color:var(--muted);font-size:13px}.facts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#d6e0d4;font-size:13px}.facts span:not(:last-child):after{content:" •";color:#708578;margin-left:8px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #476749;background:#283f30;color:#d5e9cd;border-radius:6px;padding:4px 8px;font-size:12px}.blurb{color:#d0dcd0;font-size:14px}.caution{font-size:13px;background:#352f23;color:#e8d5b4;border-left:3px solid var(--amber);padding:8px 10px;border-radius:5px}.actions{display:grid;grid-template-columns:1fr auto auto;gap:7px;margin-top:auto}.actions button{padding:9px 10px;font-size:13px}.actions .primary{font-size:14px}.queue{border:1px solid #637651;background:#213125;padding:16px;border-radius:13px;margin-top:14px}.queue button{margin:5px 4px 0 0}.empty{padding:22px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.full .hero,.full .catchup{display:none}.full .grid{grid-template-columns:1fr}.full .property{display:grid;grid-template-columns:minmax(240px,30%) 1fr}.full .cover{aspect-ratio:auto;min-height:190px}.full .info{gap:7px}.full .actions{grid-template-columns:repeat(3,max-content)}.fullonly{display:none}.full .fullonly{display:block}.full .sectionhead{margin-top:6px}.fulltools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.fulltools .tag{position:static}.fullmetrics{display:flex;gap:8px;flex-wrap:wrap}.fullmetrics span{background:#18251d;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px}.foot{text-align:center;color:var(--muted);padding:32px 8px;font-size:13px}dialog{background:#192720;color:var(--text);border:1px solid #52674f;border-radius:18px;width:min(950px,calc(100vw - 24px));max-height:calc(100dvh - 28px);padding:0;overflow:auto}dialog::backdrop{background:#08110ddd;backdrop-filter:blur(4px)}.modalhead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#17271f;border-bottom:1px solid var(--line);gap:8px}.modalhead strong{font-size:18px}.modalbody{padding:18px}.modalpic{position:relative;aspect-ratio:1.9;background:#243a2c;border-radius:13px;overflow:hidden}.modalpic img{object-fit:contain}.navpic{position:absolute;top:50%;transform:translateY(-50%);background:#111b18db;font-size:21px}.prev{left:9px}.next{right:9px}.modalfacts{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:14px 0}.modalbody .chips{margin:12px 0}.tabs{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;margin:18px 0 12px}.tabs button{white-space:nowrap}.detailbox{padding:15px;background:#213229;border:1px solid var(--line);border-radius:11px;margin:8px 0}.detailbox h3{margin-bottom:7px}.detailbox p{color:#d1ded1}.detailbox summary{cursor:pointer;font-weight:700;color:#deebd6}.detailbox details p{margin:10px 0}.comparegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.comparecol{padding:12px;border-radius:12px;background:var(--card);min-width:0}.comparecol img{width:100%;aspect-ratio:1.7;object-fit:cover;border-radius:8px}.comparison{padding:10px;border-top:1px solid var(--line);margin-top:10px;color:#d6e2d1}.comparison span{display:block;color:var(--muted);font-size:12px}.toast{pointer-events:none;position:fixed;z-index:20;bottom:82px;left:50%;transform:translateX(-50%);background:#c7ddab;color:#16251a;border-radius:12px;padding:12px 16px;font-weight:700;box-shadow:0 6px 30px #0008;max-width:calc(100vw - 20px);text-align:center}#comparebar{position:sticky;bottom:10px;z-index:2;background:#c7ddab;color:#19251d;border:1px solid #e0f3bd;padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;box-shadow:0 9px 30px #0009}#properties{scroll-margin-top:126px}#comparebar[hidden],.toast[hidden]{display:none}#comparebar button{background:#193124;border:0;color:#edf4e6}.person{display:flex;gap:6px;align-items:center}.person select{min-width:70px;font-size:14px}.label{color:var(--muted);font-size:12px}.modalbody textarea{width:100%;resize:vertical}.noimg{display:grid;place-items:center;color:#c2d1bd;background:linear-gradient(125deg,#314e3c,#142119)}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:240px}.herotext{padding:24px}.bar{padding:10px 15px}main{padding:17px}}@media(max-width:620px){header{position:sticky}.bar{flex-wrap:wrap;gap:8px;padding:10px 12px}.brand{flex:1}.logo{width:35px;height:35px;font-size:18px}.brand strong{font-size:17px}.brand small{font-size:11px}.toggle{width:100%}.toggle button{flex:1;padding:8px}.person select{padding:8px;min-height:38px}.person .label{display:none}main{padding:12px}.hero{display:flex;flex-direction:column-reverse;min-height:0;border-radius:16px}.heroimg{min-height:170px}.herotext{padding:19px}.hero h1{font-size:34px}.hero p{font-size:14px}.catchup{grid-template-columns:1fr;gap:7px;margin:14px 0}.catchup button{padding:8px 12px;min-height:56px}.catchup .glyph{font-size:22px}.catchup small{font-size:12px}.grid{grid-template-columns:1fr;gap:12px}.sectionhead{margin-top:18px;align-items:start}.sectionhead h2{font-size:21px}.sectionhead p{font-size:12px}.controls{gap:6px}.controls .search{flex-basis:100%}.controls button{padding:9px 12px;font-size:13px}.info{padding:14px}.note{font-size:12px;margin-bottom:12px}.full .property{grid-template-columns:1fr}.full .cover{min-height:0;aspect-ratio:1.65}.full .actions{grid-template-columns:1fr auto auto}.modalpic{aspect-ratio:1.45}.modalbody{padding:12px}.modalhead{padding:10px 12px}.comparegrid{gap:7px}.comparecol{padding:8px;font-size:13px}.comparecol .price{font-size:20px}.comparecol .comparison{padding:6px}.comparecol h3{font-size:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+dialog{width:min(1240px,calc(100vw - 24px));max-height:calc(100dvh - 22px)}.modalbody{padding:20px}.propertymast{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.85fr);gap:18px;align-items:start}.propertymast .modalpic{aspect-ratio:1.65;min-height:240px}.propertymast .modalpic img{object-fit:contain}.propertymast .price{font-size:35px}.propertymast .factline{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.facttile{background:#25372e;border:1px solid var(--line);padding:10px 12px;border-radius:10px;min-width:85px;flex:1}.facttile b{display:block;font-size:19px}.facttile span{font-size:12px;color:var(--muted)}.photo-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:9px 0}.photo-tools button{padding:7px 12px}.photostrip{display:flex;gap:5px;overflow:auto;scrollbar-width:thin;padding-bottom:4px}.photostrip button{padding:0;border:2px solid transparent;min-width:74px;width:74px;height:52px;position:relative;overflow:hidden;border-radius:7px;background:#14251e}.photostrip button[aria-pressed=true]{border-color:var(--lime)}.photostrip img{width:100%;height:100%;object-fit:cover;display:block}.photostrip .flame{position:absolute;right:2px;bottom:1px;padding:1px 3px;background:#101716da;border-radius:5px}.photostrip button:focus-visible{outline:2px solid var(--lime)}.about-header{font:600 clamp(23px,3vw,33px)/1.1 Georgia,serif;color:var(--text);margin:7px 0 13px}.about-copy{white-space:pre-line;font-size:15px;line-height:1.65;color:#dae5d8}.detailgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.detailgrid article{margin:0;min-width:0;overflow-wrap:anywhere}.detailgrid h4{margin:0 0 5px;font-size:14px;color:#dceacb}.detailgrid p{font-size:14px}.propertytabs{position:sticky;top:65px;z-index:3;background:#192720;padding:8px 0;margin:14px 0 8px}.propertytabs button{min-width:120px;flex:1}.hlight{border-left:3px solid #c7ddab;background:#26382d;padding:10px 12px;border-radius:7px;margin:7px 0;color:#e3ecdc;white-space:pre-wrap;overflow-wrap:anywhere}.hlight.concern{border-color:var(--amber)}.hlight img{width:110px;height:78px;object-fit:cover;border-radius:7px;float:left;margin-right:10px}.hlight:after{content:"";display:block;clear:both}.hlight small{display:block;color:var(--muted);font-size:12px}.hlight button{font-size:12px;min-height:36px;padding:5px 8px}.hltype{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.map-shell{display:grid;grid-template-columns:minmax(230px,31%) minmax(0,1fr);gap:12px;margin-top:12px;align-items:stretch}.life-side{max-height:620px;overflow:auto;scrollbar-width:thin;background:#14221c;border:1px solid var(--line);border-radius:12px;padding:7px}.life-topic{margin:2px 0;border-bottom:1px solid #34463b;padding:8px}.life-topic summary{cursor:pointer;color:#dce8d4;font-size:14px;font-weight:700}.life-topic p{font-size:14px;margin-top:9px;color:#cbd9c9}.life-map{background:#14221c;border:1px solid var(--line);border-radius:12px;min-width:0;padding:8px}.map-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}.map-toolbar button{min-height:35px;font-size:12px;padding:5px 10px}.map-toolbar .dim{margin-left:auto}.map-area{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,24%);gap:7px}.mapcanvas{height:495px;background:#15231e;border-radius:9px;z-index:0;min-width:0}.maplegend{max-height:495px;overflow:auto;scrollbar-width:thin;background:#223129;border:1px solid #3f5144;border-radius:8px;padding:7px}.maplegend h4{color:#dce8d2;margin:0 0 5px;font-size:13px}.maplegend button{width:100%;min-height:32px;font-size:12px;text-align:left;margin:3px 0;padding:5px 7px;white-space:normal}.maplegend button[data-cat]{font-weight:700}.maplegend .map-item[aria-pressed=true]{background:var(--green);color:#17251a}.maplegend .map-item{background:#17251e;padding:5px 4px 5px 12px;font-size:11px;line-height:1.25}.mapdot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #e3ebde;margin-right:6px}.map-foot{color:var(--muted);font-size:12px;margin-top:7px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1b2821;color:#f1f5ee;border:1px solid #536b55}.leaflet-popup-content{font:14px/1.45 system-ui;min-width:190px;max-width:min(325px,65vw);overflow-wrap:anywhere}.leaflet-popup-content b{display:block;color:#d3f3a6;margin-bottom:3px}.leaflet-container a.leaflet-popup-close-button{color:#e8f2e6}.leaflet-control-attribution{color:#132b20}.photo-highlight-panel{margin-top:8px}.photo-highlight-panel .hlight{font-size:13px}.gallery-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.map-inactive{padding:12px;color:var(--muted)}.note-label{font-size:13px;color:var(--muted);margin-bottom:6px}.wide-detail{grid-column:span 2}.proptop{color:var(--green);font-size:12px;font-weight:750;letter-spacing:.04em}.about-source{font-size:12px;color:var(--muted);margin-top:10px}.price-card{border:1px solid #405848;background:linear-gradient(145deg,#2d4435,#1c2b23);border-radius:14px;padding:18px}.personal-note-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.person-note-title{font-size:13px;color:var(--green);margin:4px 0 9px}
+@media(max-width:1000px){.map-shell{grid-template-columns:minmax(210px,30%) minmax(0,1fr)}.map-area{grid-template-columns:1fr}.maplegend{max-height:190px}.mapcanvas{height:400px}.detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.maplegend button{width:auto;margin-right:4px}.maplegend .map-item{display:inline-block;max-width:230px}.propertymast{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}}
+@media(max-width:620px){dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}.modalbody{padding:10px}.propertymast{grid-template-columns:1fr;gap:9px}.propertymast .modalpic{min-height:0;aspect-ratio:1.52}.price-card{padding:12px}.propertymast .price{font-size:27px}.facttile{min-width:70px;padding:7px 9px}.facttile b{font-size:16px}.propertytabs{top:63px;overflow:auto}.propertytabs button{min-width:95px;font-size:13px;padding:8px}.map-shell{grid-template-columns:1fr}.life-side{max-height:300px}.mapcanvas{height:360px}.maplegend{max-height:150px}.map-toolbar .dim{margin-left:0}.detailgrid{grid-template-columns:1fr}.wide-detail{grid-column:auto}.personal-note-grid{grid-template-columns:1fr}.photo-tools button{font-size:12px;min-height:40px}.photostrip button{width:65px;min-width:65px;height:46px}}
+
+.preference-control{display:grid;gap:3px;min-width:0;flex:1}.preference-control span{color:var(--muted);font-size:11px}.preference-control select{width:100%;min-width:0;text-overflow:ellipsis;font-size:12px;padding:8px 6px;min-height:40px}.actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.actions [data-open]{grid-column:1/-1}.photo-tools .preference-control{min-width:min(160px,100%)}.photo-tools .inquiry-action{flex:1}.inquiry-action{font-size:12px;padding:7px 5px;min-height:40px;white-space:normal}.alert-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.alert-row button{min-height:35px;font-size:12px;padding:5px 10px}.alert-row [data-risk]{color:#ffc6bb;border-color:#a35d56;background:#482e29}.alert-row [data-alert]{color:#f9d7a1;border-color:#ab854d;background:#423524}.alert-row button:hover{filter:brightness(1.16)}.pending-label{font-size:12px;color:var(--muted)}.photo-tools .pending-label{width:100%}.actions .pending-label{grid-column:1/-1}.toggle{flex-wrap:wrap;justify-content:center}.toggle button{font-size:13px}.hlight [data-remove-hl]{margin-top:5px}.cover .noimg{width:100%;height:100%}.detailgrid .wide-detail{grid-column:1/-1}.buyer-standout{border-left:3px solid var(--green)}.detailgrid>.alert-row{grid-column:1/-1}.photo-tools .inquiry-action[data-current-intent]:not([data-current-intent="Watchlist"]):not([aria-pressed="true"]){border-color:#a18452}.heroimg img{object-position:center 53%}
+@media(max-width:620px){.toggle button{padding:7px 5px;font-size:12px}.actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.photo-tools .preference-control{min-width:130px}.photo-tools .inquiry-action{flex:0 1 auto}}
+@media(max-width:620px), (orientation:landscape) and (max-height:550px) and (max-width:950px){
+/* Explore property viewer: constrain intrinsically wide photos/thumbnail rail to their grid track. */
+.propertymast,.propertymast>*,.modalbody,.price-card,.propertytabs,.photostrip,.map-shell>*,.map-area>*{min-width:0;max-width:100%}
+.propertymast .modalpic{width:100%;isolation:isolate}
+.propertymast .modalpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.propertymast .photostrip{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.propertymast .photostrip button{flex:none}
+.modalbody .detailbox,.modalbody .hlight,.modalbody .dim,.propertymast h2{overflow-wrap:anywhere}
+.propertytabs{scroll-margin-top:64px}
+}
+@media(max-width:620px){
+ dialog{width:calc(100% - 14px);max-width:calc(100% - 14px);margin:auto;max-height:calc(100dvh - 14px);overflow-x:hidden;overscroll-behavior:contain}
+ .modalhead{padding:8px 12px}.modalhead strong{min-width:0;font-size:16px;overflow-wrap:anywhere}.modalhead button{flex:none;padding:8px 12px}
+ .modalbody{width:100%;padding:10px}
+ .propertymast{grid-template-columns:minmax(0,1fr);gap:10px}
+ .propertymast .modalpic{min-height:0;aspect-ratio:1.52;height:auto;max-height:46dvh}
+ .propertymast .gallery-title{flex-wrap:wrap;gap:3px 8px}
+ .propertymast .navpic{min-width:42px;min-height:44px;padding:6px 12px}
+ .propertymast .factline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .propertymast .facttile{min-width:0;padding:7px 5px;overflow-wrap:anywhere}
+ .propertymast .facttile b{font-size:15px}.propertymast .facttile span{font-size:11px}
+ .price-card .photo-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .price-card .photo-tools .preference-control,.price-card .photo-tools .inquiry-action{min-width:0;width:100%}
+ .propertytabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static;overflow:visible;gap:6px}
+ .propertytabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;width:100%;line-height:1.2}
+ .map-shell,.map-area,.detailgrid,.personal-note-grid{grid-template-columns:minmax(0,1fr)}
+ .life-side,.life-map,.maplegend{max-width:100%;min-width:0}
+ .mapcanvas{height:clamp(220px,48dvh,360px)}
+}
+@media(max-width:360px){.propertymast .factline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:550px) and (max-width:950px){
+ dialog{width:calc(100% - 14px);max-width:calc(100% - 14px);max-height:calc(100dvh - 14px);overflow-x:hidden}
+ .modalbody{padding:10px}.modalhead{padding:6px 12px}
+ .propertymast{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+ .propertymast .modalpic{min-height:0;aspect-ratio:1.65;max-height:60dvh;height:auto}
+ .price-card{padding:10px}.propertymast .price{font-size:25px}
+ .propertymast .factline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .propertymast .facttile{min-width:0;padding:6px 4px}.propertymast .facttile b{font-size:14px}
+ .propertytabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:static;overflow:visible}
+ .propertytabs button{min-width:0;white-space:normal;font-size:13px;padding:6px}
+ .map-shell{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.map-area{grid-template-columns:minmax(0,1fr)}.mapcanvas{height:240px}
+}
+
+
+/* Grouped Explore details: short specs share a row; long specs span available width. */
+.explore-spec-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.explore-spec-group{min-width:0;margin:0!important;overflow-wrap:anywhere;padding:13px}
+.explore-spec-large{grid-column:1/-1}
+.explore-spec-group h3{color:var(--green);font-size:17px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.explore-spec-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0}
+.explore-spec-large .explore-spec-items{grid-template-columns:repeat(3,minmax(0,1fr))}
+.explore-spec-item{min-width:0}
+.explore-spec-item dt{font-weight:750;color:#e2eddb;font-size:13px;margin:0 0 2px}
+.explore-spec-item dd{margin:0;font-size:14px;line-height:1.4;color:#d1ded1;overflow-wrap:anywhere}
+.explore-spec-wide{grid-column:1/-1}
+@media(max-width:760px){.explore-spec-groups{grid-template-columns:minmax(0,1fr)}.explore-spec-large .explore-spec-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.explore-spec-items{gap:8px}.explore-spec-item dt{font-size:12px}.explore-spec-item dd{font-size:13px}}
+
+
+/* Shared favorites and owner-authorized Couch Mode. */
+[hidden]{display:none!important}
+.couch-toggle{min-height:38px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.couch-toggle[aria-pressed=true]{background:var(--lime);color:#17251a}
+.couch-pref-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;width:100%}
+.actions>.couch-pref-pair{grid-column:1/-1}
+.actions>.couch-pref-pair+.inquiry-action{grid-column:1/-1}
+.photo-tools>.couch-pref-pair{flex:1 1 100%}.couch-pref-pair .preference-control{min-width:0!important}
+.couch-note-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.modalhead .couch-header-actions{display:flex;align-items:center;gap:6px;flex:none}
+.fav-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.fav-group{min-width:0;background:#17251e;border:1px solid var(--line);border-radius:13px;padding:12px}
+.fav-group[data-fav-group=mutual]{grid-column:1/-1;border-color:#78926b}
+.fav-group h3{color:var(--green);font-size:19px;margin-bottom:10px}
+.fav-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fav-lists.fav-one-list{grid-template-columns:minmax(0,1fr)}.fav-lane{min-width:0}.fav-lane h4{font-size:13px;color:var(--muted);margin:0 0 8px}
+.fav-cards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.fav-group[data-fav-group=mutual] .fav-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fav-cards .info{padding:12px;min-width:0}.fav-cards .blurb{font-size:13px}
+.fav-cards .actions .inquiry-action{white-space:normal;min-width:0}
+.fav-cards .empty{padding:10px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1050px){.fav-groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.fav-lists{grid-template-columns:minmax(0,1fr)}.fav-group{padding:9px}.bar .person{flex-wrap:wrap}.modalhead .couch-header-actions{gap:4px}.modalhead .couch-toggle{font-size:11px;padding:6px}.modalhead strong{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:359px){.modalhead .couch-header-actions{flex-direction:column;align-items:stretch}.modalhead .couch-header-actions button{min-height:32px}}
+
+
+/* Favorites: desktop preserves the three Main HQ groups, phone uses independent disclosures. */
+.fav-group .fav-accordion{display:none}
+.fav-group .fav-heading-label{display:inline}
+.fav-group .fav-chevron{font-size:15px;transition:transform .15s ease;align-self:center}
+.fav-group[data-expanded=true] .fav-chevron{transform:rotate(180deg)}
+.fav-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fav-group[data-fav-group=rich]{grid-row:1;grid-column:1}
+.fav-group[data-fav-group=mutual]{grid-row:1;grid-column:2}
+.fav-group[data-fav-group=tiffany]{grid-row:1;grid-column:3}
+.fav-groups .fav-lists{grid-template-columns:minmax(0,1fr)}
+.fav-groups .fav-cards,.fav-group[data-fav-group=mutual] .fav-cards{grid-template-columns:minmax(0,1fr)}
+main.explore-faves-mode{max-width:1800px}
+@media(min-width:1660px){.fav-groups .fav-lists:not(.fav-one-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:950px), (pointer:coarse) and (max-width:1100px), (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ .fav-groups{grid-template-columns:minmax(0,1fr);gap:9px}
+ .fav-group[data-fav-group]{grid-row:auto;grid-column:1;padding:8px 10px}
+ .fav-group h3{margin:0}
+ .fav-group .fav-heading-label{display:none}
+ .fav-group .fav-accordion{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 11px;border-radius:9px;min-height:44px;color:var(--green);background:#23352a}
+ .fav-group[data-expanded=true] h3{margin-bottom:9px}
+ .fav-group[data-expanded=false] .fav-lists{display:none}
+ .fav-group[data-expanded=true] .fav-lists{display:grid}
+ .fav-group .fav-lists{grid-template-columns:minmax(0,1fr)}
+}
+@media(orientation:landscape) and (min-width:621px) and (max-height:550px) and (max-width:1100px){
+ .fav-group .fav-lists:not(.fav-one-list){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+</style></head><body>
+<header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">⌂</div><div><strong>Homestead HQ</strong><small>Rich &amp; Tiffany · HQ Preview</small></div></div><div class="toggle"><button id="full" aria-pressed="false">Main HQ</button><button id="explore" aria-pressed="true">Explore Mode</button><button id="titleRecentBtn" aria-pressed="false">What’s Changed</button></div><div class="person"><label class="label" for="person">Viewing as</label><select id="person"><option>Tiffany</option><option>Rich</option></select><button type="button" class="couch-toggle" data-couch-toggle hidden aria-pressed="false">🛋️ Couch: Off</button></div></div></header>
+<main id="main">
+<section class="hero"><div class="herotext"><div class="eyebrow">Your Hill Country house hunt</div><h1>Find the place<br>that feels like home.</h1><p>Explore the views, imagine life there and save the homes you want to look at together. The deeper research is always within reach.</p><button class="primary" onclick="document.getElementById('properties').scrollIntoView()">Explore properties</button></div><div class="heroimg"><img id="heroPhoto" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Hill_Country_Sunrise_-_Enchanted_Rock%2C_Texas_%2850756054336%29.jpg/1280px-Hill_Country_Sunrise_-_Enchanted_Rock%2C_Texas_%2850756054336%29.jpg" referrerpolicy="no-referrer" alt="Pink sunrise over rolling Texas Hill Country"><div class="caption">Hill Country · Enchanted Rock</div></div></section>
+<div class="catchup"><button id="recentBtn"><span class="glyph">◷</span><div><strong>What's changed</strong><small>Saved listing and research activity</small></div></button><button id="queueBtn"><span class="glyph">★</span><div><strong>Serious Inquiry <span id="queueCount" style="display:inline">(0)</span></strong><small>Properties for War Council</small></div></button><button id="savedBtn"><span class="glyph">♥</span><div><strong>Favorites <span id="favCount" style="display:inline">(0)</span></strong><small>Mutual favorites and both shortlists</small></div></button></div>
+<div class="fullonly"><div class="fulltools"><span class="tag">Regular &amp; Dream Big</span><span class="tag">GVR / DR</span><span class="tag">Grades &amp; evidence</span><span class="tag">Personal notes</span><span class="tag">Explore &amp; Plan</span></div><p class="dim">Use Main HQ to access the full research and worklists.</p></div>
+<div id="queuePanel" hidden class="queue"></div>
+<section id="properties"><div class="sectionhead"><div><h2 id="listTitle">Discover your next home</h2><p id="listSubtitle">Start with what you love. Investigate what matters.</p></div><span id="shown" class="dim"></span></div>
+<div class="controls"><button id="allHomesBack" hidden type="button">← All homes</button><input class="search" id="search" placeholder="Search address or town" aria-label="Search address or town"><button data-filter="all" aria-pressed="true">All homes</button><button data-filter="Regular" aria-pressed="false">Regular</button><button data-filter="Dream Big" aria-pressed="false">Dream Big</button><select id="sort" aria-label="Sort properties"><option value="recommended">Featured</option><option value="price">Price: low to high</option><option value="acres">Acres: most first</option><option value="commute">Shortest work drive</option></select></div>
+<div class="grid" id="cards"></div><div id="comparebar" hidden><strong id="compareCount">0 selected</strong><button id="compareOpen">Compare homes</button><button id="compareClear">Clear</button></div></section>
+<footer class="foot">Explore Mode · Homestead HQ<br>Shared worklists and your personal preferences, notes &amp; highlights.<br><small>Landscape: <a href="https://commons.wikimedia.org/wiki/File:Hill_Country_Sunrise_-_Enchanted_Rock,_Texas_(50756054336).jpg" target="_blank" rel="noopener noreferrer">G. Lamar Yancy</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></small></footer>
+</main><dialog id="dialog"><div class="modalhead"><strong id="dialogTitle">Property</strong><div class="couch-header-actions"><button type="button" class="couch-toggle" data-couch-toggle hidden aria-pressed="false">🛋️ Couch: Off</button><button id="close" aria-label="Close dialog">✕ Close</button></div></div><div class="modalbody" id="dialogBody"></div></dialog><div class="toast" hidden id="toast" role="status"></div>
+<script id="data" type="application/json">{}</script><script id="mapdata" type="application/json">{}</script><script id="private" type="application/json">{}</script>
+<script>
+let props=[]; const unusedData=null, unusedMap=null, $=id=>document.getElementById(id), money=n=>n==null?'Price unverified':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed={};
+let state={person:'Tiffany',couch:{available:false,enabled:false},favorites:{Tiffany:[],Rich:[]},notes:{Tiffany:{},Rich:{}},photoHL:{Tiffany:{},Rich:{}}};const pending=new Map(),noteDrafts=new Map();let hlDraft=null,couchPending=false;
+let filter='all',scope='all',favExpanded={mutual:true,rich:false,tiffany:false},compare=[],current=null,photo=0,tab='overview',onlyHL=false,map=null,mapGroup=null,mapBase=null,mapLayer=null,mapEntries={},mapCategory='',selectedMap='',routeSeq=0,mapsCache={};const prop=id=>props.find(p=>p.id===id);
+// All edits are sent through the signed-in parent HQ; apply only its acknowledged state.
+const parentOrigin=location.origin;
+function ask(action,id,extra={}){parent.postMessage({hqExploreBridge:1,action,id,...extra},parentOrigin)}
+function mutate(action,id,extra={}){if(!id||pending.has(id))return false;pending.set(id,{action,extra});renderPending(id);ask(action,id,extra);return true}
+
+const canEditWho=who=>who===state.person||(state.person==='Rich'&&state.couch.available&&state.couch.enabled&&who==='Tiffany');
+const editingPeople=()=>state.couch.available&&state.couch.enabled&&state.person==='Rich'?['Rich','Tiffany']:[state.person];
+const noteKey=(id,who)=>who+'|'+id;
+function applyCouch(next){
+ if(!next||typeof next.available!=='boolean'||typeof next.enabled!=='boolean')return false;
+ const before=state.couch.enabled;
+ state.couch={available:next.available&&state.person==='Rich',enabled:next.available&&next.enabled&&state.person==='Rich'};
+ if(hlDraft&&!canEditWho(hlDraft.who))hlDraft=null;
+ updateCouchButtons();return before!==state.couch.enabled;
+}
+function updateCouchButtons(){
+ document.querySelectorAll('[data-couch-toggle]').forEach(el=>{el.hidden=!state.couch.available;el.disabled=couchPending||pending.size>0;el.setAttribute('aria-pressed',String(state.couch.enabled));el.setAttribute('aria-label','Couch Mode: '+(state.couch.enabled?'On':'Off'));el.textContent='🛋️ '+(el.closest('.modalhead')?'Couch: ':'Couch Mode: ')+(state.couch.enabled?'On':'Off')});
+}
+function requestCouch(){
+ if(!state.couch.available||couchPending||pending.size)return;
+ couchPending=true;updateCouchButtons();ask('couch',null,{value:!state.couch.enabled});
+}
+function renderPending(id){
+ const p=prop(id);
+ document.querySelectorAll('[data-preference],[data-inquiry]').forEach(el=>{
+  if((el.dataset.preference||el.dataset.inquiry)!==id)return;
+  el.disabled=pending.has(id)||(el.dataset.preference?(!canEditWho(el.dataset.who||state.person)||p?.editable===false):p?.intentEditable===false);
+  el.setAttribute('aria-busy',String(pending.has(id)));
+ });
+ if(current?.id===id&&$('dialog').open){
+  document.querySelectorAll('[data-note-input],[data-note-save],[data-hl-owner],#savePhotoHL,#cancelPhotoHL,#hlText,#hlKind').forEach(el=>{
+   const who=el.dataset.noteInput||el.dataset.noteSave||el.dataset.hlOwner||hlDraft?.who||state.person;
+   el.disabled=pending.has(id)||!canEditWho(who);
+  });
+ }
+ updateCouchButtons();
+}
+function favoriteGroup(p){const r=state.favorites.Rich?.includes(p.id),t=state.favorites.Tiffany?.includes(p.id);return r&&t?'mutual':r?'rich':t?'tiffany':''}
+function updateCounts(){$('queueCount').textContent='('+props.filter(isInquiry).length+')';$('favCount').textContent='('+props.filter(p=>favoriteGroup(p)).length+')'}
+function updateControlValues(id){const p=prop(id);if(!p)return;document.querySelectorAll('[data-preference]').forEach(el=>{if(el.dataset.preference===id&&el!==document.activeElement)el.value=prefOf(p,el.dataset.who||state.person)});document.querySelectorAll('[data-inquiry]').forEach(el=>{if(el.dataset.inquiry===id){const yes=isInquiry(p);el.setAttribute('aria-pressed',String(yes));el.textContent=yes?'✓ Serious Inquiry':'☆ Serious Inquiry';el.dataset.currentIntent=p.intent||'Watchlist'}})}
+function setOwnerData(m){for(const n of ['Rich','Tiffany']){if(m.notes&&Object.hasOwn(m.notes,n))state.notes[n][m.id]=m.notes[n];if(m.photoHL&&Object.hasOwn(m.photoHL,n))state.photoHL[n][m.id]=Array.isArray(m.photoHL[n])?m.photoHL[n]:[];if(m.criterion&&Object.hasOwn(m.criterion,n)){seed[n]??={criterion:{}};seed[n].criterion[m.id]=m.criterion[n]||[]}}}
+function isInquiry(p){return /^serious inquiry$/i.test(String(p?.intent||''))}
+const preferences=['Not Yet Rated','Favorite','Love','Like','Okay / Compromise'];
+const preferenceIcons={'Not Yet Rated':'☆','Favorite':'★','Love':'♥','Like':'👍','Okay / Compromise':'🤝'};
+function prefOf(p,who=state.person){const v=p?.preferences?.[who]??(who===state.person?p?.preference:undefined);return preferences.includes(v)?v:(v?'Not Yet Rated':state.favorites[who]?.includes(p?.id)?'Favorite':'Not Yet Rated')}
+function preferenceMarkup(p){
+ const persons=editingPeople(),one=who=>'<label class="preference-control"><span>'+esc(persons.length===2?who+' preference':'Your preference')+'</span><select data-preference="'+esc(p.id)+'" data-who="'+esc(who)+'" aria-label="'+esc((persons.length===2?who:'Your')+' preference for '+p.address)+'" '+(pending.has(p.id)?'disabled aria-busy="true"':p.editable===false||!canEditWho(who)?'disabled':'')+'>'+preferences.map(value=>'<option value="'+esc(value)+'" '+(prefOf(p,who)===value?'selected':'')+'>'+esc(preferenceIcons[value]+' '+value)+'</option>').join('')+'</select></label>';
+ return persons.length===2?'<div class="couch-pref-pair">'+persons.map(one).join('')+'</div>':one(persons[0]);
+}
+function inquiryMarkup(p){const yes=isInquiry(p);return '<button class="inquiry-action" data-inquiry="'+esc(p.id)+'" data-current-intent="'+esc(p.intent||'Watchlist')+'" aria-pressed="'+yes+'" title="'+esc(yes?'Remove from Serious Inquiry':'Set shared intent to Serious Inquiry')+'" '+(pending.has(p.id)?'disabled aria-busy="true"':p.intentEditable===false?'disabled':'')+'>'+(yes?'✓ Serious Inquiry':'☆ Serious Inquiry')+'</button>'}
+function alertsMarkup(p){const a=p?.alerts||{};if(!a.alert&&!a.risk)return '';return '<div class="alert-row">'+(a.alert?'<button data-alert="'+esc(p.id)+'" aria-label="Open property alerts">⚠️ Alert</button>':'')+(a.risk?'<button data-risk="'+esc(p.id)+'" aria-label="Open purchase risks">⚠️ Risk</button>':'')+'</div>'}
+function listingLink(p,label='Original listing'){return /^https:\/\//i.test(p?.listing||'')?'<a href="'+esc(p.listing)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}
+function cleanConsumer(raw){return String(raw??'').replace(/(?:Paraphrased listing narrative\s*\(not verbatim\)|Listing description\s*\(original\)|Original listing description|Listing narrative|Saved listing narrative)\s*:\s*/gi,'').replace(/\s*(?:[.·;|]|^|\n)\s*(?:Sources?|Evidence source|Source URLs?|Metadata|Research basis|Review date|Verified date)\s*:[^\n]*(?:\n|$)/gi,' ').replace(/\bhttps?:\/\/[^\s<>()\[\]{}]+/gi,'').replace(/\s*\((?:reviewed|checked|retrieved|accessed|updated|saved)\s+[^)]*?\)(?:\s*;)?\s*/gi,' ').replace(/\s*\((?:may reflect an earlier listing snapshot)\)\s*/gi,' ').replace(/\b(?:source|sources)\s*:\s*[.;,]*/gi,'').replace(/\s+[.;,]+(?=\s|$)/g,'.').replace(/[ \t]{2,}/g,' ').replace(/\s+$/,'').trim()}
+function chipMarkup(p){return (p.highlights||[]).map(h=>cleanConsumer(h)).filter(Boolean).map(h=>'<span class="chip">'+esc(h)+'</span>').join('')}
+function pendingMarkup(p){return pending.has(p.id)?'<span class="pending-label" role="status">Saving to HQ…</span>':''}
+
+function maps(){return Promise.resolve(mapsCache)}
+let requestSerial=0;
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==parentOrigin||e.data?.hqExploreBridge!==1)return;
+ const m=e.data;
+ if(m.action==='list'||m.action==='sync'){
+  const old=current,wasLoaded=old&&$('dialog').open&&old.about!==undefined,prior=props;
+  props=Array.isArray(m.props)?m.props:[];
+  if(m.person)state.person=m.person==='Rich'?'Rich':'Tiffany';if(m.favorites)state.favorites=m.favorites;const couchChanged=applyCouch(m.couch);
+  $('person').value=state.person;$('person').disabled=true;
+  $('recentBtn').disabled=false;$('titleRecentBtn').disabled=false;
+  if(old){const refreshed=prop(old.id);if(!refreshed){$('dialog').close();current=null}else if(wasLoaded){const {photos,lifestyle,about,structures,income,travel,boundary,...base}=refreshed;Object.assign(old,base);Object.assign(refreshed,old);current=refreshed}else current=refreshed}
+  compare=compare.filter(id=>prop(id));
+  const focused=document.activeElement?.dataset?.preference;
+  if(focused&&m.action==='sync'){updateControlValues(focused);updateCounts()}else render();
+  if(current&&$('dialog').open){if(couchChanged&&current.about!==undefined)renderProperty();else updateControlValues(current.id)}
+ }
+ if(m.action==='couch'){couchPending=false;const changed=applyCouch(m.couch);render();if(changed&&current&&$('dialog').open&&current.about!==undefined)renderProperty();if(m.message)toast(m.message);return}
+ if(m.action==='detail'&&current?.id===m.id&&$('dialog').open){
+  Object.assign(current,m.property||{});mapsCache[m.id]=m.map||[];setOwnerData(m);
+  photo=0;onlyHL=false;renderProperty();
+ }
+ if(m.action==='state'){
+  const p=prop(m.id),had=!m.passive&&pending.get(m.id);if(!m.passive)pending.delete(m.id);
+  if(m.favorites)state.favorites=m.favorites;applyCouch(m.couch);
+  if(p){if(m.preferences&&typeof m.preferences==='object')p.preferences=m.preferences;if(typeof m.preference==='string')p.preference=m.preference;if(typeof m.intent==='string')p.intent=m.intent;if(m.property)Object.assign(p,m.property);if(!m.favorites&&typeof m.preference==='string'){const fav=state.favorites[state.person]||[];state.favorites[state.person]=fav.filter(id=>id!==m.id);if(m.preference==='Favorite')state.favorites[state.person].push(m.id)}}
+  setOwnerData(m);
+  if(had?.action==='note')noteDrafts.delete(noteKey(m.id,had.extra.who||state.person));
+  if(had?.action==='photoAdd')hlDraft=null;
+  if(m.passive&&document.activeElement?.dataset?.preference){updateCounts();updateControlValues(document.activeElement.dataset.preference)}else render();
+  if(current?.id===m.id&&$('dialog').open){
+   if(p&&p!==current)Object.assign(current,p);if(onlyHL&&!hasAnyHL(current))onlyHL=false;
+   if(m.passive&&(document.activeElement?.matches('[data-note-input],#hlText,#hlKind,[data-preference]')||tab==='lifestyle'||hlDraft))updateControlValues(m.id);else renderProperty();
+   renderPending(m.id);
+  }
+  if(had)toast(m.message||'Saved to HQ');
+ }
+ if(m.action==='error'){
+  couchPending=false;updateCouchButtons();const keys=m.id?[m.id]:[...pending.keys()];
+  for(const id of keys){pending.delete(id);renderPending(id)}
+  document.querySelectorAll('[data-preference]').forEach(el=>{const p=prop(el.dataset.preference);if(p)el.value=prefOf(p,el.dataset.who||state.person)});
+  toast(m.message||'Saved HQ information is not available yet.');
+ }
+});
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,2300)}
+function showScope(s){scope=s;filter='all';$('search').value='';render();$('properties').scrollIntoView({block:'start'})}
+function toggleCompare(id){let i=compare.indexOf(id);if(i>=0)compare.splice(i,1);else if(compare.length<2)compare.push(id);else{toast('Choose two homes at a time');return}render()}
+function status(p){return p.status==='Active'?'Active':p.status}
+function img(p,i=0,cls=''){if(!p.photos?.[i]?.url)return '<div class="noimg">No saved photo</div>';return '<img class="'+cls+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(p.address)+' listing photograph '+(i+1)+'" src="'+esc(p.photos[i].url)+'" data-fallback="'+esc(p.photos[i].fallbackUrl||'')+'" data-card-fallback="'+esc(p.cardFallback||'')+'" onerror="fallback(this)">'}
+function fallback(el){const candidate=el.dataset.fallback||((el.closest('.cover')&&el.dataset.cardFallback)||'');if(el.dataset.retry!=='1'&&candidate&&candidate!==el.getAttribute('src')){el.dataset.retry='1';el.src=candidate}else{el.style.visibility='hidden';el.parentNode.classList.add('noimg');el.parentNode.setAttribute('aria-label','Listing photograph unavailable')}}
+
+function propertyCard(p){ const selected=compare.includes(p.id);
+ return '<article class="property"><div class="cover" role="button" tabindex="0" data-open="'+esc(p.id)+'">'+img(p)+'<span class="tag status">'+esc(status(p))+'</span><span class="tag collection">'+esc(p.section)+'</span><span class="count">▧ '+esc(p.photoCount??p.photos?.length??0)+' photos</span></div><div class="info"><div><div class="price">'+money(p.price)+'</div><div class="address">'+esc(p.address)+'</div><div class="city">'+esc(p.city)+', TX</div></div><div class="facts"><span>'+esc(p.beds??'—')+' beds</span><span>'+esc(p.baths??'—')+' baths</span><span>'+esc(p.acres??'—')+' acres</span><span>'+(p.commute==null?'Drive unverified':esc(p.commute)+' min to Kerrville VA')+'</span></div><div class="chips">'+chipMarkup(p)+'</div>'+(cleanConsumer(p.blurb)?'<p class="blurb">'+esc(cleanConsumer(p.blurb))+'</p>':'')+alertsMarkup(p)+'<div class="actions"><button class="primary" data-open="'+esc(p.id)+'">Explore home</button>'+preferenceMarkup(p)+inquiryMarkup(p)+pendingMarkup(p)+'</div><button class="ghost" data-compare="'+esc(p.id)+'" aria-pressed="'+selected+'">'+(selected?'✓ Selected for comparison':'Compare')+'</button></div></article>'
+}
+function groupedFavorites(rows){
+ const categories=[['mutual','Mutual Favorites'],['rich',"Rich’s Favorites"],['tiffany',"Tiffany’s Favorites"]];
+ return '<div class="fav-groups">'+categories.map(([k,label])=>{
+  const items=rows.filter(p=>favoriteGroup(p)===k);
+  const heading=label+' ('+items.length+')', expanded=!!favExpanded[k];return '<section class="fav-group" data-fav-group="'+k+'" data-expanded="'+expanded+'"><h3><span class="fav-heading-label">'+esc(heading)+'</span><button type="button" class="fav-accordion" data-fav-toggle="'+k+'" aria-controls="fav-body-'+k+'" aria-expanded="'+expanded+'"><span>'+esc(heading)+'</span><span class="fav-chevron" aria-hidden="true">⌄</span></button></h3><div id="fav-body-'+k+'" class="fav-lists'+(filter==='all'?'':' fav-one-list')+'">'+['Regular','Dream Big'].filter(list=>filter==='all'||list===filter).map(list=>{
+   const group=items.filter(p=>p.section===list);return '<div class="fav-lane" data-fav-list="'+esc(list)+'"><h4>'+esc(list==='Dream Big'?'DREAM BIG':list)+' ('+group.length+')</h4><div class="fav-cards">'+(group.length?group.map(propertyCard).join(''):'<div class="empty">No favorites in this list.</div>')+'</div></div>'
+  }).join('')+'</div></section>';
+ }).join('')+'</div>';
+}
+function render(){
+ updateCounts();updateCouchButtons();$('main').classList.toggle('explore-faves-mode',scope==='fav');$('allHomesBack').hidden=scope==='all';
+ const allFilter=document.querySelector('[data-filter="all"]');if(allFilter)allFilter.textContent=scope==='fav'?'All favorites':scope==='queue'?'All inquiries':'All homes';
+ $('listTitle').textContent=scope==='queue'?'Serious Inquiry':scope==='fav'?'Favorites':'Discover your next home';
+ $('listSubtitle').textContent=scope==='queue'?'Properties you or your partner have selected for War Council and further review.':scope==='fav'?'Your individual choices and mutual favorites, shared with Main HQ.':'Start with what you love. Investigate what matters.';
+ document.querySelectorAll('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.filter===filter));
+ let q=$('search').value.toLowerCase(),a=props.filter(p=>(filter==='all'||p.section===filter)&&(scope!=='fav'||favoriteGroup(p))&&(scope!=='queue'||isInquiry(p))&&[p.address,p.city,...(p.highlights||[])].join(' ').toLowerCase().includes(q));
+ let s=$('sort').value;if(s==='price')a.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));if(s==='acres')a.sort((a,b)=>(b.acres??0)-(a.acres??0));if(s==='commute')a.sort((a,b)=>(a.commute??99999)-(b.commute??99999));
+ $('shown').textContent=a.length+' of '+(scope==='fav'?props.filter(p=>favoriteGroup(p)).length:scope==='queue'?props.filter(isInquiry).length:props.length)+' homes';
+ $('cards').classList.toggle('grid',scope!=='fav');
+ $('cards').innerHTML=scope==='fav'?groupedFavorites(a):a.length?a.map(propertyCard).join(''):'<div class="empty">Nothing here yet. Open All homes and start exploring.</div>';
+ $('comparebar').hidden=compare.length===0;$('compareCount').textContent=compare.length+' of 2 selected';$('compareOpen').disabled=compare.length<2;
+}
+function openProperty(id){disposeMap();hlDraft=null;current=prop(id);if(!current)return;photo=0;onlyHL=false;tab='overview';$('dialogTitle').textContent=current.address;$('dialog').showModal();$('dialogBody').innerHTML='<p class="dim">Loading saved listing details, gallery, highlights and map…</p>';ask('detail',id)}
+function photoIdentity(raw){
+ const m=String(raw).match(/^https:\/\/([^/?#]+)(\/[^?#]*)/i);if(!m)return raw;
+ const host=m[1].toLowerCase(),path=m[2];
+ if(/(?:^|\.)rdcpix\.com$/.test(host)){const r=path.match(/^(\/[a-f0-9]+l-m\d+)(?:s|o|od|r|rd)?(?:-w\d+_h\d+)?\.(?:jpg|jpeg|webp|png)$/i);if(r)return host+r[1];return host+path.replace(/-w\d+_h\d+(?=\.[a-z]+$)/i,'')}
+ if(/(?:^|\.)zillowstatic\.com$/.test(host)){const z=path.match(/^\/fp\/([a-f0-9]{32})-/i);if(z)return host+'/fp/'+z[1]}
+ if(/(?:^|\.)cdn-redfin\.com$/.test(host))return host+path.replace(/\/(?:bigphoto|genMid|genBcs|smallphoto|thumbnail)\//i,'/photo-size/');
+ return raw;
+}
+const labelKey=k=>String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('_',' ').replace(/^./,x=>x.toUpperCase());
+function hlIcon(k){return /positive/i.test(k)?'🔥':/concern/i.test(k)?'❓':'📝'}
+function allHL(p,url){const all=[];for(const name of ['Rich','Tiffany'])for(const [index,h] of (state.photoHL[name][p.id]||[]).entries())if(!url||photoIdentity(h.url)===photoIdentity(url))all.push({...h,name,index});return all}
+function hasAnyHL(p){return p.photos.some(q=>allHL(p,q.url).length)}
+function photoIndexes(p){return p.photos.map((_,i)=>i).filter(i=>!onlyHL||allHL(p,p.photos[i].url).length)}
+function stepPhoto(delta){const ids=photoIndexes(current); if(!ids.length)return;photo=ids[(Math.max(0,ids.indexOf(photo))+delta+ids.length)%ids.length];renderProperty();scrollPhotoThumb()}
+function scrollPhotoThumb(){requestAnimationFrame(()=>document.querySelector('.photostrip [aria-pressed=true]')?.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'}))}
+function scrollPropertyTabs(){requestAnimationFrame(()=>document.querySelector('.propertytabs')?.scrollIntoView({block:'start',behavior:'smooth'}))}
+function getHighlightMarkup(h,p,thumb=false){const i=(p.photos||[]).findIndex(a=>photoIdentity(a.url)===photoIdentity(h.url));return '<div class="hlight '+(/concern/i.test(h.kind)?'concern':'')+'">'+(thumb&&i>=0?'<button class="ghost" data-pick-photo="'+i+'" style="float:left;padding:0;border:0"><img src="'+esc(p.photos[i].url)+'" loading="lazy" referrerpolicy="no-referrer" alt="Highlighted photo"></button>':'')+'<small>'+hlIcon(h.kind)+' '+esc(h.name)+' · '+esc(h.kind||'Note')+(thumb&&i>=0?' · Photo '+(i+1):'')+'</small>'+esc(h.text)+(canEditWho(h.name)&&i>=0?'<div><button class="ghost" data-hq-photo-edit="'+i+'">Manage in HQ gallery</button></div>':'')+'</div>'}
+function ownPhotoHighlight(p,url,who=state.person){return allHL(p,url).find(h=>h.name===who)||null}
+
+function openHighlightEditor(who=state.person){
+ if(!canEditWho(who)||!current||pending.has(current.id))return;
+ const el=$('hlEditor');if(el){const url=current.photos?.[photo]?.url,own=ownPhotoHighlight(current,url,who);if(!url)return;
+  if(hlDraft&&hlDraft.who!==who&&hlDraft.value!==hlDraft.expected)return toast('Save or cancel '+hlDraft.who+'’s highlight before switching people.');
+  hlDraft={id:current.id,url,who,expected:own?.text||'',value:own?.text||'',kind:own?.kind||'Positive'};
+  el.hidden=false;$('hlText').value=hlDraft.value;$('hlKind').value=hlDraft.kind;$('hlOwnerLabel').textContent=who+'’s photo highlight';$('savePhotoHL').textContent='Save '+who+'’s highlight';$('hlText').focus();
+ }
+}
+function savePhotoHL(){
+ const field=$('hlText'),txt=field?.value.trim();if(!txt)return toast('Add a highlight first');const url=current?.photos?.[photo]?.url,who=hlDraft?.who;if(!url||!who||hlDraft.id!==current.id||hlDraft.url!==url||!canEditWho(who))return toast('Choose an editable person and photograph first');
+ mutate('photoAdd',current.id,{who,url,value:txt,kind:$('hlKind').value,expected:hlDraft.expected});
+}
+function photoEditButtons(p,url){
+ const people=editingPeople();return people.map(who=>'<button type="button" class="primary" data-hl-owner="'+esc(who)+'">'+(ownPhotoHighlight(p,url,who)?'🔥 Edit ':'🔥 Add ')+(people.length===2?esc(who)+'’s highlight':'Photo Highlight')+'</button>').join('');
+}
+function propertyGallery(p){if(!p.photos?.length)return '<section class="detailbox">No saved gallery photographs.</section>';const ix=photoIndexes(p),active=p.photos[photo],hls=allHL(p,active.url),all=allHL(p);return '<div><div class="gallery-title"><b>Property gallery</b><span class="dim">'+p.photos.length+' saved photo references</span></div><div class="modalpic">'+img(p,photo)+'<button class="navpic prev" data-photo="-1" aria-label="Previous photo">‹</button><button class="navpic next" data-photo="1" aria-label="Next photo">›</button>'+(hls.length?'<span class="count">🔥 '+hls.length+' highlight'+(hls.length===1?'':'s')+'</span>':'')+'</div><div class="dim" style="margin:7px 0">'+(photo+1)+' of '+p.photos.length+' · '+esc(cleanConsumer(active.caption))+'</div><div class="photo-tools">'+photoEditButtons(p,active.url)+'<button id="togglePhotoHL" aria-pressed="'+onlyHL+'" '+(!hasAnyHL(p)?'disabled style="opacity:.5"':'')+'> '+(onlyHL?'Show all photos':'See Highlighted Only')+'</button><span class="dim">'+all.length+' highlight'+(all.length===1?'':'s')+'</span></div><div id="hlEditor" hidden class="detailbox"><h3 id="hlOwnerLabel">Photo highlight</h3><div class="hltype"><label for="hlKind">Type</label><select id="hlKind"><option>Positive</option><option>Concern</option><option>Note</option></select></div><textarea id="hlText" rows="3" placeholder="What stood out about this photo?"></textarea><div class="couch-note-actions"><button id="savePhotoHL" class="primary">Save photo highlight</button><button id="cancelPhotoHL" class="ghost">Cancel</button></div></div><div class="photostrip">'+ix.map(i=>'<button data-pick-photo="'+i+'" aria-pressed="'+(i===photo)+'" aria-label="Open photo '+(i+1)+'">'+img(p,i)+(allHL(p,p.photos[i].url).length?'<span class="flame">🔥</span>':'')+'</button>').join('')+'</div><div class="photo-highlight-panel">'+hls.map(h=>getHighlightMarkup(h,p)).join('')+'</div></div>'}
+function factTile(n,l){return '<div class="facttile"><b>'+esc(n??'—')+'</b><span>'+esc(l)+'</span></div>'}
+function detailFields(x){return Object.entries(x||{}).filter(([k,v])=>!/(?:^|\b)(?:source|metadata|review date|research basis|url)(?:\b|$)/i.test(labelKey(k))&&cleanConsumer(v)).map(([k,v])=>'<article class="detailbox"><h4>'+esc(labelKey(k))+'</h4><p>'+esc(cleanConsumer(v))+'</p></article>').join('')}
+function exploreBuyerView(p){
+ const n=p?.hqBuyerNarrative;
+ if(n&&['original','excerpt','seller-summary','unavailable'].includes(n.aboutKind)){
+  const summary=String(n.summary||'').trim();
+  // The host combines legacy observations before sending; defensively combine any old standalone payload.
+  const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const chunks=v=>String(v||'').split(/(?<=[.!?])\s+(?=[A-Z0-9])|\n+/).map(t=>t.trim()).filter(Boolean);
+  const existing=new Set(chunks(summary).map(norm));
+  const extra=chunks(n.standout).filter(t=>{let key=norm(t);if(!key||existing.has(key)||norm(summary).includes(key))return false;existing.add(key);return true;});
+  return {...n,summary:[summary,...extra].filter(Boolean).join('\n'),standout:''};
+ }
+ return {about:p.about||'',aboutKind:'unavailable',aboutSource:p.listing||'',summary:p.overview||p.blurb||'',standout:'',rental:''};
+}
+function exploreBuyerLabel(kind){return kind==='original'?'Saved original listing description':kind==='excerpt'?'Seller description excerpt':kind==='seller-summary'?'Seller’s property description (summarized)':'Saved property facts · original seller wording unavailable'}
+function exploreBuyerLink(p,v){return '';}
+
+/* Property information uses one card per major category, rather than a card per fact. */
+function groupedPropertyDetails(x){
+ const groups=new Map();
+ for(const [k,v] of Object.entries(x||{})){
+  const pieces=String(k).split(' · '),group=pieces.length>1?pieces.shift():'Property features',label=labelKey(pieces.join(' · ')),val=cleanConsumer(v);
+  if(!val||/(?:^|\b)(?:source|metadata|review date|research basis|url)(?:\b|$)/i.test(label))continue;
+  if(!groups.has(group))groups.set(group,[]);groups.get(group).push({label,val});
+ }
+ const preferred=['Interior','Exterior','Garage & Workshop','Land','Utilities & Infrastructure','Guest & Rental','Financial'];
+ const entries=[...groups].sort((a,b)=>(preferred.includes(a[0])?preferred.indexOf(a[0]):99)-(preferred.includes(b[0])?preferred.indexOf(b[0]):99));
+ return entries.map(([name,items])=>{
+  const large=items.length>=7||items.reduce((n,r)=>n+r.val.length,0)>360;
+  return '<article class="detailbox explore-spec-group'+(large?' explore-spec-large':'')+'"><h3>'+esc(name)+'</h3><dl class="explore-spec-items">'+items.map(({label,val})=>'<div class="explore-spec-item'+((label.length+val.length>88||val.length>70)?' explore-spec-wide':'')+'"><dt>'+esc(label)+'</dt><dd>'+esc(val)+'</dd></div>').join('')+'</dl></article>';
+ }).join('');
+}
+
+function overall(p){
+ const v=exploreBuyerView(p),link=exploreBuyerLink(p,v);
+ // Preserve authorized saved seller language exactly; the host already enforces excerpt length and fact provenance.
+ const about=v.aboutKind==='unavailable'||v.aboutKind==='seller-summary'?cleanConsumer(v.about):String(v.about||'');
+ const section=(title,txt,cls='')=>cleanConsumer(txt)?'<article class="detailbox wide-detail '+cls+'"><h3>'+title+'</h3><p class="about-copy">'+esc(cleanConsumer(txt))+'</p></article>':'';
+ const income=p.income||{},support=Object.keys(income).length?'<details class="detailbox"><summary>Rental &amp; ownership supporting information</summary><div class="detailgrid">'+detailFields(income)+'</div></details>':'';
+ return '<div id="aboutBlock" class="detailbox" style="padding:18px;scroll-margin-top:120px"><div class="proptop">PROPERTY OVERVIEW</div><h2 class="about-header">About Property</h2><p class="dim">'+esc(exploreBuyerLabel(v.aboutKind))+'</p><p class="about-copy">'+esc(about||'Original seller description is not available. See the listing or property details.')+'</p>'+(link?'<p class="about-source">'+link+'</p>':'')+'</div><div class="detailgrid">'+section('HQ Summary',v.summary)+section('Rental Information',v.rental)+alertsMarkup(p)+(p.travel||[]).map(r=>'<article class="detailbox"><h4>'+esc(r.name)+'</h4><p><b>'+esc(r.minutes??'—')+' min</b> · '+esc(r.miles??'—')+' mi</p></article>').join('')+'</div><h3 style="margin:19px 0 8px">Property details</h3><div class="explore-spec-groups">'+groupedPropertyDetails(p.structures)+'</div>'+support;
+}
+const catMeta={
+ 'overall outlook':['Overall outlook','#c7ddab'],'recreation':['Recreation','#5ad2ed'],'daily driving':['Daily Driving','#7badf8'],'privacy':['Privacy','#d6b7ff'],'future growth':['Future Growth','#f6b56b'],'motorcycling':['Motorcycling','#b8ef62'],'woodworking':['Woodworking & Craftsmanship','#f8b45f'],'gardening':['Gardening','#e0e47b'],'homesteading':['Homesteading','#85d8a3'],'rentals':['Village & Rental Development','#b3e478'],'family':['Family & Entertaining','#f2a6b4'],'constraints':['Constraints','#ea8c83']};
+const categoryFor=k=>({ 'woodworking & craftsmanship':'woodworking','village & rental development':'rentals','family & entertaining':'family' }[String(k).toLowerCase()]||String(k).toLowerCase());
+function lifestyle(p){return '<div class="detailbox" style="padding:15px"><h2 class="about-header" style="margin:3px 0 7px">Picture life here</h2><p>'+esc(cleanConsumer(p.lifestyle?.['Overall outlook']||p.blurb))+'</p><p class="dim" style="margin-top:8px">Open a topic or a matching map key to zoom in; click a map item for the evidence. Conceptual sites are not surveys or approvals.</p></div><div class="map-shell"><div id="lifeSide" class="life-side">'+Object.entries(p.lifestyle||{}).filter(([k])=>k!=='Overall outlook').map(([k,v])=>'<details class="life-topic" data-life="'+esc(categoryFor(k))+'"><summary>'+esc(k)+'</summary><p>'+esc(cleanConsumer(v))+'</p></details>').join('')+'</div><div class="life-map"><div class="map-toolbar"><button data-maphome="">Property view</button><button data-mapbase="hybrid" aria-pressed="true">Hybrid</button><button data-mapbase="aerial" aria-pressed="false">Esri aerial</button><button data-mapbase="usgs" aria-pressed="false">USGS aerial</button><button data-mapbase="street" aria-pressed="false">Road map</button><span class="dim" id="mapStatus">Loading saved map…</span></div><div class="map-area"><div id="mapCanvas" class="mapcanvas" aria-label="Interactive Lifestyle map"></div><div id="mapLegend" class="maplegend"><h4>Map key</h4></div></div><div class="map-foot">Lime outline = appraisal GIS (not a legal survey). Dashed blue = modeled road-access route. Markings are saved property-specific findings; inferred and conceptual locations are labeled. '+esc(p.boundary?.note||(!p.boundary?'Boundary not verified; no invented outline.':''))+'</div></div></div>'}
+
+function ownerNotes(p){
+ let criterion=[];for(let n of ['Rich','Tiffany'])for(const h of seed[n]?.criterion?.[p.id]||[])criterion.push({...h,name:n});const highlights=allHL(p);
+ const names=state.person==='Rich'?['Rich','Tiffany']:['Tiffany','Rich'];
+ const boxes=names.map(who=>{
+  const saved=state.notes[who][p.id]||'',general=noteDrafts.get(noteKey(p.id,who))?.value??saved,editable=canEditWho(who);
+  return '<div class="detailbox"><div class="person-note-title">'+esc(who)+'’s personal notes</div>'+(editable?'<textarea data-note-input="'+esc(who)+'" aria-label="'+esc(who+' personal notes')+'" rows="5" placeholder="What do you like? What should we ask?" '+(pending.has(p.id)?'disabled':'')+'>'+esc(general)+'</textarea><div class="couch-note-actions"><button data-note-save="'+esc(who)+'" class="primary" '+(pending.has(p.id)?'disabled':'')+'>Save '+esc(who)+'’s note</button></div>':'<p style="white-space:pre-wrap">'+esc(saved||'No saved note for this property.')+'</p>')+'</div>';
+ }).join('');
+ return '<div class="detailbox"><h3>Personal Notes &amp; Highlights</h3><p>Save notes under the named person. They are shared with Main HQ.</p><button class="ghost" data-hq-highlights="'+esc(p.id)+'">Open HQ highlights</button></div><div class="personal-note-grid">'+boxes+'</div><h3 style="margin:18px 0 6px">Property / Assessment Highlights</h3>'+(criterion.length?criterion.map(h=>'<div class="hlight"><small>'+esc(h.name)+' · '+esc(h.criterion)+'</small>'+esc(h.text)+'</div>').join(''):'<div class="detailbox dim">No assessment highlights.</div>')+'<h3 style="margin:18px 0 6px">Photo Highlights ('+highlights.length+')</h3>'+(highlights.length?highlights.map(h=>getHighlightMarkup(h,p,true)).join(''):'<div class="detailbox dim">No photo highlights yet.</div>');
+}
+function research(p){return '<div class="detailbox"><h3>Research &amp; alerts</h3>'+alertsMarkup(p)+'<p>Detailed evidence, grades, verification, ownership estimates and additional research are available in Main HQ.</p><div class="photo-tools"><button data-hq-highlights="'+esc(p.id)+'">Open HQ highlights</button><button data-hq-details="'+esc(p.id)+'">Open Main HQ</button></div>'+(listingLink(p)?'<p>'+listingLink(p)+'</p>':'')+'</div>'}
+function renderProperty(){
+ disposeMap();let p=current;if(!p)return;
+ const link=listingLink(p);
+ const facts= '<div class="price-card"><div class="proptop">'+esc(p.section)+' · '+esc(p.status)+'</div><div class="price">'+money(p.price)+'</div><h2 style="margin:3px 0 1px">'+esc(p.address)+'</h2><div class="dim">'+esc(p.city)+', Texas</div><div class="factline">'+factTile(p.beds,'Beds')+factTile(p.baths,'Baths')+factTile(p.acres,'Acres')+factTile(p.sqft?.toLocaleString(),'Sq ft')+'</div><div class="chips">'+chipMarkup(p)+'</div>' +alertsMarkup(p)+'<div class="photo-tools">'+preferenceMarkup(p)+inquiryMarkup(p)+pendingMarkup(p)+'</div><p class="dim">'+(p.commute==null?'Drive unverified':esc(p.commute)+' min drive to Kerrville VA')+(link?' · '+link:'')+'</p><button data-about="" class="ghost" style="width:100%;margin-top:12px">Read About Property</button></div>';
+ let body=tab==='lifestyle'?lifestyle(p):tab==='notes'?ownerNotes(p):tab==='research'?research(p):overall(p);
+ $('dialogBody').innerHTML='<div class="propertymast">'+propertyGallery(p)+facts+'</div><div class="tabs propertytabs">'+[['overview','Overview'],['lifestyle','Lifestyle & Map'],['notes','Highlights & Notes'],['research','Research']].map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</div>'+body;
+ if(tab==='lifestyle')initMap(p);
+ if(hlDraft&&hlDraft.id===p.id&&hlDraft.url===p.photos?.[photo]?.url&&$('hlEditor')&&canEditWho(hlDraft.who)){$('hlEditor').hidden=false;$('hlText').value=hlDraft.value;$('hlKind').value=hlDraft.kind;$('hlOwnerLabel').textContent=hlDraft.who+'’s photo highlight';$('savePhotoHL').textContent='Save '+hlDraft.who+'’s highlight';}
+ renderPending(p.id);
+}
+function disposeMap(){routeSeq++;if(map){map.remove();map=null}hq71214ExploreBases=null;mapLayer=null;mapGroup=null;mapEntries={};mapCategory='';selectedMap=''}
+// HQ 7.1.14: imagery + transparent transportation / locality overlays; no API key or SDK billing.
+// Layers receive only normal viewport tile addresses. No HQ account, property IDs or notes transmitted.
+function hq71214Basemaps(L,map,{nativeEsri=19,maxZoom=20,onChange=()=>{},onTerminalError=()=>{}}={}){
+ const shared={maxZoom,keepBuffer:2,updateWhenIdle:true,updateWhenZooming:false};
+ const esriUrl='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+ const esriAttribution='Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community';
+ const labelAttribution='Labels © Esri, HERE, Garmin, OpenStreetMap contributors, GIS User Community';
+ const labelRoot='https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
+ const imagery=()=>L.tileLayer(esriUrl,{...shared,attribution:esriAttribution,maxNativeZoom:nativeEsri});
+ const aerial=imagery(),hybridImage=imagery();
+ const pane=map.getPane('hq71214Labels')||map.createPane('hq71214Labels');pane.style.zIndex=250;pane.style.pointerEvents='none';
+ const transport=L.tileLayer(labelRoot+'World_Transportation/MapServer/tile/{z}/{y}/{x}',{...shared,maxNativeZoom:19,pane:'hq71214Labels',attribution:labelAttribution});
+ const places=L.tileLayer(labelRoot+'World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{...shared,maxNativeZoom:19,pane:'hq71214Labels',attribution:labelAttribution});
+ const hybrid=L.layerGroup([hybridImage,transport,places]);
+ const usgs=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{...shared,attribution:'USGS The National Map',maxNativeZoom:16});
+ const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{...shared,attribution:'© OpenStreetMap contributors',maxNativeZoom:19});
+ const types={hybrid,aerial,usgs,street},menu={'Hybrid · aerial + labels':hybrid,'Esri aerial':aerial,'USGS aerial':usgs,'Street map':street};
+ let active='',notice=null,noticeTimer=null,transitioning=false;
+ function showNotice(text){if(!notice){notice=L.control({position:'bottomleft'});notice.onAdd=()=>{const n=L.DomUtil.create('div','hq71214-map-notice');n.style.cssText='background:#1c3028e8;color:#f1f6ed;padding:5px 8px;border-radius:5px;font:12px system-ui;max-width:220px;pointer-events:none';return n};notice.addTo(map)}notice.getContainer().textContent=text;notice.getContainer().hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{if(notice?.getContainer())notice.getContainer().hidden=true},5500)}
+ function select(kind,message=''){
+  if(!types[kind]||transitioning)return;transitioning=true;try{for(const [k,l] of Object.entries(types))if(k!==kind&&map.hasLayer(l))map.removeLayer(l);if(!map.hasLayer(types[kind]))types[kind].addTo(map);active=kind;onChange(kind);if(message)showNotice(message)}finally{transitioning=false}
+ }
+ map.on('baselayerchange',e=>{const hit=Object.keys(types).find(k=>types[k]===e.layer);if(hit&&!transitioning){active=hit;onChange(hit)}});
+ function guard(layer,kind,fallback,label){let errors=0,loaded=0;layer.on('loading',()=>{errors=0;loaded=0});layer.on('tileload',()=>{loaded++});layer.on('tileerror',()=>{if(active===kind&&++errors===4&&!loaded){if(fallback)select(fallback,label);else{showNotice(label);onTerminalError()}}})}
+ guard(hybridImage,'hybrid','usgs','Aerial tiles unavailable; using USGS aerial.');guard(transport,'hybrid','aerial','Road labels unavailable; showing aerial.');guard(places,'hybrid','aerial','Place labels unavailable; showing aerial.');guard(aerial,'aerial','usgs','Esri aerial unavailable; using USGS.');guard(usgs,'usgs','street','Aerial unavailable; showing streets.');guard(street,'street',null,'Street tiles unavailable; map overlays retained.');
+ map.once('unload',()=>clearTimeout(noticeTimer));
+ return {menu,types,select,active:()=>active,nativeZoom:()=>active==='usgs'?16:active==='street'?19:nativeEsri};
+}
+
+let hq71214ExploreBases=null,hq71214ExploreChoice='hybrid';
+function setMapBase(k){
+ if(!map||!window.L)return;
+ if(!hq71214ExploreBases)hq71214ExploreBases=hq71214Basemaps(L,map,{nativeEsri:19,maxZoom:20,onChange:kind=>{hq71214ExploreChoice=kind;document.querySelectorAll('[data-mapbase]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapbase===kind)))}});
+ hq71214ExploreBases.select(k);
+}
+async function initMap(p){
+ try{const found=await maps();if(!current||current.id!==p.id||tab!=='lifestyle'||!$('mapCanvas'))return;
+ if(!window.L){$('mapStatus').textContent='Map library unavailable';$('mapCanvas').innerHTML='<p class="map-inactive">Map could not load. The saved lifestyle research remains available on the left.</p>';return}
+ if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){$('mapStatus').textContent='No saved map location';return} map=L.map('mapCanvas',{zoomControl:true,maxZoom:20,zoomSnap:.25,zoomDelta:.75,zoomAnimation:!matchMedia('(prefers-reduced-motion: reduce)').matches,fadeAnimation:!matchMedia('(prefers-reduced-motion: reduce)').matches,scrollWheelZoom:true,preferCanvas:true}).setView([p.lat,p.lon],15);
+ setMapBase(hq71214ExploreChoice);mapGroup=L.layerGroup().addTo(map);
+ let home=L.circleMarker([p.lat,p.lon],{radius:6,color:'#fff',fillColor:'#c4ef80',fillOpacity:1,weight:2}).addTo(map).bindPopup('<b>'+esc(p.address)+'</b>Saved listing pin; not a surveyed driveway.');
+ if(p.boundary?.coordinates){try{const layer=L.geoJSON({type:'Feature',geometry:{type:p.boundary.type||'Polygon',coordinates:p.boundary.coordinates},properties:{}},{style:{color:'#cbf782',weight:3,fillOpacity:.055}}).addTo(map);mapLayer=layer;if(layer.getBounds().isValid())map.fitBounds(layer.getBounds(),{maxZoom:(hq71214ExploreBases?.nativeZoom()||19),padding:[35,35]})}catch{}}
+ let rows=found[p.id]||[];mapEntries=Object.fromEntries(rows.map(r=>[r.id,r]));
+ resetMap(false);renderLegend();
+ document.querySelectorAll('.life-topic').forEach(el=>el.addEventListener('toggle',()=>{if(el.dataset.syncing==='yes'){delete el.dataset.syncing;return}if(el.open)setMapCategory(el.dataset.life,true);else if(mapCategory===el.dataset.life)resetMap(false)}));
+ $('mapStatus').textContent=rows.length+' saved map findings';setTimeout(()=>{if(map)map.invalidateSize()},80);
+ }catch(e){if($('mapStatus'))$('mapStatus').textContent='Map unavailable in this browser';console.warn('Map display',e)}
+}
+function resetMap(sync=true){if(!map)return;$('mapStatus').textContent=Object.keys(mapEntries).length+' saved map findings';routeSeq++;mapCategory='';selectedMap='';map.closePopup();mapGroup.clearLayers();if(mapLayer?.getBounds().isValid())map.flyToBounds(mapLayer.getBounds(),{maxZoom:(hq71214ExploreBases?.nativeZoom()||19),padding:[40,40],duration:.7});else map.flyTo([current.lat,current.lon],15,{duration:.7});for(const r of Object.values(mapEntries))if(!r.regional&&['point','polygon','line'].includes(r.kind)&&r.category!=='future growth')addFeature(r,false);if(sync)document.querySelectorAll('.life-topic[open]').forEach(el=>{el.dataset.syncing='yes';el.open=false});renderLegend()}
+function featureColor(r){return r.color||catMeta[r.category]?.[1]||'#c7ddab'}
+function popupHTML(r){return '<b>'+esc(r.label)+'</b>'+(r.confidence?'<small>'+esc(r.confidence)+'</small>':'')+'<p>'+esc(cleanConsumer(r.note))+'</p>'}
+function feature(r){const color=featureColor(r),style={color,weight:3,opacity:.95};if(r.kind==='polygon')return L.polygon(r.coords,{...style,fillColor:color,fillOpacity:.16});if(r.kind==='ride'||r.kind==='line')return L.polyline(r.coords,{...style,weight:r.kind==='ride'?5:3,dashArray:r.kind==='line'?'5 5':null});return L.circleMarker(r.coords,{...style,radius:r.kind==='growth'?r.radius||9:r.kind==='development'?9:7,fillColor:color,fillOpacity:r.kind==='growth'?.25:.85,weight:r.kind==='growth'?1:2})}
+function addFeature(r,allowClick=true){try{const l=feature(r).addTo(mapGroup);l.bindPopup(popupHTML(r),{maxWidth:340,autoPan:true});l.on('click',()=>{if(allowClick||mapCategory!==r.category)focusMap(r.id);else l.openPopup()});return l}catch{return null}}
+function matching(category){return Object.values(mapEntries).filter(r=>r.category===category)}
+function renderLegend(){if(!$('mapLegend'))return;let cats=Object.keys(catMeta).filter(k=>matching(k).length);$('mapLegend').innerHTML='<h4>Map key</h4><button data-maphome="" aria-pressed="'+(!mapCategory)+'">⌂ Property view</button>'+cats.map(k=>'<button data-cat="'+esc(k)+'" aria-pressed="'+(mapCategory===k)+'"><span class="mapdot" style="background:'+catMeta[k][1]+'"></span>'+esc(catMeta[k][0])+' · '+matching(k).length+'</button>'+(mapCategory===k?matching(k).map(r=>'<button class="map-item" data-map-id="'+esc(r.id)+'" aria-pressed="'+(selectedMap===r.id)+'">'+esc(r.label)+'</button>').join(''):'')).join('')}
+function setMapCategory(k,fromSide=false){if(!map)return;if(mapCategory===k&&!fromSide){resetMap();return}routeSeq++;mapCategory=k;selectedMap='';map.closePopup();mapGroup.clearLayers();let rs=matching(k),ls=rs.map(r=>addFeature(r)).filter(Boolean);if(ls.length){let b=L.featureGroup(ls).getBounds();b.extend([current.lat,current.lon]);if(b.isValid())map.flyToBounds(b,{maxZoom:rs.some(r=>r.regional)?15:(hq71214ExploreBases?.nativeZoom()||19),padding:[32,32],duration:.7})}
+ document.querySelectorAll('.life-topic').forEach(el=>{if(el.dataset.life!==k&&el.open){el.dataset.syncing='yes';el.open=false}else if(el.dataset.life===k&&!el.open){el.dataset.syncing='yes';el.open=true;if(!fromSide)el.scrollIntoView({block:'nearest'})}});renderLegend();$('mapStatus').textContent=rs.length+' '+(catMeta[k]?.[0]||k)+' map findings'}
+async function focusMap(id){if(!map||!mapEntries[id])return;let r=mapEntries[id];if(mapCategory!==r.category)setMapCategory(r.category);const seq=++routeSeq,activeMap=map;selectedMap=id;mapGroup.clearLayers();let row=addFeature(r,false);if(!row)return;let b=L.featureGroup([row]).getBounds();if(r.regional)b.extend([current.lat,current.lon]);const applyRoute=coords=>{if(!map||map!==activeMap||seq!==routeSeq||!Array.isArray(coords)||coords.length<2)return;const rt=L.polyline(coords,{color:'#74baf9',weight:4,dashArray:'7 7',opacity:.95}).addTo(mapGroup);b.extend(rt.getBounds());map.flyToBounds(b,{maxZoom:r.regional?15:(hq71214ExploreBases?.nativeZoom()||19),padding:[32,32],duration:.7});};
+ if(r.route?.coords)applyRoute(r.route.coords);
+ else if(r.routing?.origin&&r.routing?.end){const [a,c]=[r.routing.origin,r.routing.end];$('mapStatus').textContent='Loading modeled road access…';try{const q=await fetch('https://router.project-osrm.org/route/v1/driving/'+a[1]+','+a[0]+';'+c[1]+','+c[0]+'?overview=full&geometries=geojson',{signal:AbortSignal.timeout(10000)});const j=await q.json();if(j.routes?.[0]?.geometry?.coordinates){applyRoute(j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]));if(map===activeMap&&seq===routeSeq)$('mapStatus').textContent='Modeled road route'}else if(map===activeMap&&seq===routeSeq)$('mapStatus').textContent='Road geometry unavailable'}catch{if(map===activeMap&&seq===routeSeq)$('mapStatus').textContent='Road geometry unavailable'} }
+ if(!map||map!==activeMap||seq!==routeSeq)return;
+ if(b.isValid())map.flyToBounds(b,{maxZoom:r.regional?15:(hq71214ExploreBases?.nativeZoom()||19),padding:[32,32],duration:.7});row.openPopup();renderLegend()
+}
+
+function popup(title,html){disposeMap();current=null;$('dialogTitle').textContent=title;$('dialogBody').innerHTML=html;$('dialog').showModal()}
+function showCompare(){if(compare.length!==2)return;let a=compare.map(prop);popup('Compare your homes','<p class="dim" style="margin-bottom:12px">See tradeoffs without turning the decision into a scorecard.</p><div class="comparegrid">'+a.map(p=>'<div class="comparecol">'+img(p)+'<h3>'+esc(p.address)+'</h3><div class="price">'+money(p.price)+'</div><div class="comparison"><span>Land</span><b>'+p.acres+' acres</b></div><div class="comparison"><span>Work drive</span><b>'+(p.commute==null?'Drive unverified':p.commute+' min to Kerrville VA')+'</b></div><div class="comparison"><span>Appeal</span>'+esc(cleanConsumer(p.blurb))+'</div>'+alertsMarkup(p)+'<button data-open="'+esc(p.id)+'" style="width:100%;margin-top:10px">Explore home</button></div>').join('')+'</div><div class="detailbox"><h3>Difference at a glance</h3><p>'+esc(a.some(p=>p.price==null)?'At least one price is unverified.':a[0].price===a[1].price?'Same saved asking price.':(a[0].price<a[1].price?a[0].address:a[1].address)+' costs '+money(Math.abs(a[0].price-a[1].price))+' less at the saved asking price.')+' '+esc(a.some(p=>p.commute==null)?'At least one commute is unverified.':a[0].commute===a[1].commute?'Same modeled commute.':(a[0].commute<a[1].commute?a[0].address:a[1].address)+' is '+Math.abs(a[0].commute-a[1].commute)+' minutes closer to Kerrville VA.')+'</p></div>')}
+$('recentBtn').onclick=$('titleRecentBtn').onclick=()=>ask('whatsChanged');
+$('allHomesBack').onclick=()=>showScope('all');$('explore').onclick=()=>showScope('all');$('full').onclick=()=>ask('close');$('queueBtn').onclick=()=>showScope('queue');$('savedBtn').onclick=()=>showScope('fav');$('search').oninput=()=>{if(scope==='fav'&&$('search').value.trim()){const q=$('search').value.toLowerCase();for(const p of props)if(favoriteGroup(p)&&[p.address,p.city,...(p.highlights||[])].join(' ').toLowerCase().includes(q))favExpanded[favoriteGroup(p)]=true}render()};$('sort').onchange=render;$('compareOpen').onclick=showCompare;$('compareClear').onclick=()=>{compare=[];render()};$('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',()=>{disposeMap();render()});$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()});
+document.addEventListener('focusout',e=>{if(e.target.matches('[data-preference]')&&!$('dialog').open)setTimeout(()=>{if(!document.activeElement?.matches('[data-preference]'))render()},0)});
+document.addEventListener('input',e=>{if(!current)return;if(e.target.dataset.noteInput&&canEditWho(e.target.dataset.noteInput)){const who=e.target.dataset.noteInput,k=noteKey(current.id,who),old=noteDrafts.get(k);noteDrafts.set(k,{expected:old?.expected??state.notes[who][current.id]??'',value:e.target.value})}if(e.target.id==='hlText'&&hlDraft)hlDraft.value=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='hlKind'&&hlDraft)hlDraft.kind=e.target.value;let sel=e.target.closest('[data-preference]');if(!sel)return;const p=prop(sel.dataset.preference),value=sel.value,who=sel.dataset.who||state.person;if(!p||!preferences.includes(value)||!canEditWho(who))return;sel.value=prefOf(p,who);if(value!==prefOf(p,who))mutate('preference',p.id,{who,value})});
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button,[data-open]');if(!b)return;let d=b.dataset;
+ if(d.couchToggle!==undefined){requestCouch();return}
+ if(d.favToggle&&Object.hasOwn(favExpanded,d.favToggle)){const k=d.favToggle,group=b.closest('[data-fav-group]');favExpanded[k]=!favExpanded[k];b.setAttribute('aria-expanded',String(favExpanded[k]));if(group)group.dataset.expanded=String(favExpanded[k]);return}
+ if(d.filter){filter=d.filter;render()}
+ if(d.open){if($('dialog').open)$('dialog').close();openProperty(d.open)}
+ if(d.inquiry){let p=prop(d.inquiry);if(p)mutate('inquiry',p.id,{value:!isInquiry(p)})}
+ if(d.alert)ask('alert',d.alert);if(d.risk)ask('risk',d.risk);
+ if(d.hqHighlights)ask('highlights',d.hqHighlights);
+ if(d.hqDetails)ask('details',d.hqDetails);
+ if(d.hqPhotoEdit!==undefined&&current)ask('gallery',current.id,{index:Number(d.hqPhotoEdit)});
+ if(d.compare)toggleCompare(d.compare);
+ if(d.about!==undefined){tab='overview';renderProperty();requestAnimationFrame(()=>$('aboutBlock')?.scrollIntoView({block:'start',behavior:'smooth'}))}
+ if(d.tab){tab=d.tab;renderProperty();scrollPropertyTabs()}
+ if(d.photo){hlDraft=null;stepPhoto(Number(d.photo))};
+ if(d.pickPhoto!==undefined){hlDraft=null;photo=Number(d.pickPhoto);renderProperty();scrollPhotoThumb()}
+ if(d.cat)setMapCategory(d.cat);if(d.mapId)focusMap(d.mapId);if(d.maphome!==undefined)resetMap();if(d.mapbase)setMapBase(d.mapbase);
+ if(b.id==='togglePhotoHL'){if(!hasAnyHL(current))return;onlyHL=!onlyHL;if(onlyHL&&!allHL(current,current.photos[photo].url).length)photo=photoIndexes(current)[0];renderProperty();scrollPhotoThumb()}
+ if(d.hlOwner)openHighlightEditor(d.hlOwner);
+ if(b.id==='savePhotoHL')savePhotoHL();
+ if(b.id==='cancelPhotoHL'){hlDraft=null;if($('hlEditor'))$('hlEditor').hidden=true;}
+ if(d.noteSave&&current&&canEditWho(d.noteSave)){const who=d.noteSave,field=document.querySelector('[data-note-input="'+who+'"]'),draft=noteDrafts.get(noteKey(current.id,who));if(field)mutate('note',current.id,{who,value:field.value,expected:draft?.expected??state.notes[who][current.id]??''})}
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('[data-open]')&&e.target.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProperty(e.target.dataset.open)}if($('dialog').open&&current&&tab!=='notes'&&!e.target.matches('input,textarea,select')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){stepPhoto(e.key==='ArrowLeft'?-1:1)}});
+$('recentBtn').disabled=true;$('titleRecentBtn').disabled=true;$('shown').textContent='Connecting to signed-in HQ…';$('cards').innerHTML='<div class="empty">Loading current worklists…</div>';ask('list');
+</script></body></html>
